@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="D04 - Politique permissive" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="fr.securecoding.access.AccessApplication" />
+    <module name="j1-demonstrations-web" />
+    <option name="PROGRAM_PARAMETERS" value="--spring.profiles.active=relaxed" />
+    <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$" />
+    <method v="2"><option name="Make" enabled="true" /></method>
+  </configuration>
+</component>

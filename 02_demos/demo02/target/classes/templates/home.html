@@ -1,0 +1,12 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="UTF-8"><title>Portail documentaire</title>
+<style>body{font:17px system-ui,sans-serif;max-width:760px;margin:48px auto;padding:0 20px;color:#17233b}section{border:1px solid #cbd5e1;border-radius:10px;padding:20px;margin:18px 0}a{color:#1454a0}code{background:#edf2f7;padding:4px}li{margin:12px 0}button{padding:9px 16px;cursor:pointer}</style></head>
+<body><h1>Portail documentaire</h1>
+<p th:text="${strict ? 'Politique stricte' : 'Politique permissive'}"></p>
+<section><h2>Session</h2><p>Identité : <strong th:text="${username}"></strong></p>
+<p>Empreinte de session : <code id="fingerprint" th:text="${fingerprint}"></code></p>
+<p th:if="${!connected}"><a href="/login">Se connecter</a></p>
+<form th:if="${connected}" th:action="@{/logout}" method="post"><button type="submit">Se déconnecter</button></form></section>
+<section><h2>Ressources</h2><ul><li><a href="/documents/101">Dossier Alice — 101</a></li><li><a href="/documents/102">Dossier Bob — 102</a></li><li><a href="/admin">Administration</a></li></ul></section>
+</body></html>
