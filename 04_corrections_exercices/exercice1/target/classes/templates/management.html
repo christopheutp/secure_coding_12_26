@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Portail de frais</title>
+    <style>body {
+        font: 16px system-ui, sans-serif;
+        max-width: 760px;
+        margin: 48px auto;
+        padding: 0 20px;
+        color: #213547;
+        background: #f6f8fa
+    }
+
+    main {
+        background: white;
+        border: 1px solid #d5dce2;
+        border-radius: 10px;
+        padding: 24px
+    }
+
+    a {
+        color: #1454a0
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse
+    }
+
+    th, td {
+        text-align: left;
+        padding: 12px;
+        border-bottom: 1px solid #d5dce2
+    }
+
+    button {
+        padding: 8px 14px;
+        cursor: pointer
+    }
+
+    nav {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 20px
+    }</style>
+</head>
+<body>
+<main>
+    <nav><a th:href="@{/}">Accueil</a></nav>
+    <h1>Gestion des notes de frais</h1>
+    <table>
+        <thead>
+        <tr>
+            <th>Référence</th>
+            <th>Propriétaire</th>
+            <th>Montant (EUR)</th>
+        </tr>
+        </thead>
+        <tbody>
+        <tr th:each="report : ${reports}">
+            <td><a th:href="@{/expenses/{id}(id=${report.id()})}" th:text="${report.id()}"></a></td>
+            <td th:text="${report.owner()}"></td>
+            <td th:text="${report.amount()}"></td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>
