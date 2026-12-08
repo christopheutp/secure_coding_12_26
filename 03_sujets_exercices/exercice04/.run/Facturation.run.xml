@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+ <configuration default="false" name="Facturation" type="Application" factoryName="Application">
+  <option name="MAIN_CLASS_NAME" value="fr.factures.InvoiceApplication" />
+  <module name="Exercice04-Sujet" />
+  <method v="2"><option name="Make" enabled="true" /></method>
+ </configuration>
+</component>
