@@ -1,0 +1,68 @@
+package fr.location;
+
+import java.util.List;
+
+public class RentalContract {
+    private final String id;
+    private final Vehicle vehicle;
+    private final Customer customer;
+
+
+    private final List<String> options;
+    public int days;
+    private boolean closed;
+
+    public RentalContract(String id, Vehicle vehicle, Customer customer, int days, List<String> options) {
+        if (days < 1 || days > 90) throw new IllegalArgumentException("Durée invalide");
+        this.id = id;
+        this.vehicle = vehicle;
+        this.customer = customer;
+        this.days = days;
+
+        this.options = options;
+    }
+
+    public String id() {
+        return id;
+    }
+
+    public Vehicle vehicle() {
+        return vehicle;
+    }
+
+    public Customer customer() {
+        return customer;
+    }
+
+    public int days() {
+        return days;
+    }
+
+    public boolean isClosed() {
+        return closed;
+    }
+
+    public int agreedRate() {
+        return vehicle.dailyRate();
+    }
+
+    public String signedCustomerName() {
+        return customer.name();
+    }
+
+    public List<String> options() {
+        return options;
+    }
+
+    public void extend(int extraDays) {
+        if (closed || extraDays < 1 || extraDays > 90 - days)
+            throw new IllegalArgumentException("Prolongation invalide");
+        days += extraDays;
+    }
+
+    public void close() {
+        if (closed) throw new IllegalStateException("Contrat clôturé");
+        vehicle.release();
+        closed = true;
+    }
+}
