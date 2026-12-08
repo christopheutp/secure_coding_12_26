@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+ <configuration default="false" name="01 - overflow" type="Application" factoryName="Application">
+  <option name="MAIN_CLASS_NAME" value="fr.traitements.overflow.OverflowDemo" />
+  <module name="demo04" />
+  <method v="2"><option name="Make" enabled="true" /></method>
+ </configuration>
+</component>

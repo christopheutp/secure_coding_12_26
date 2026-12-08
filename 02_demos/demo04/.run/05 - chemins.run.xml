@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+ <configuration default="false" name="05 - chemins" type="Application" factoryName="Application">
+  <option name="MAIN_CLASS_NAME" value="fr.traitements.chemins.PathDemo" />
+  <module name="demo04" />
+  <method v="2"><option name="Make" enabled="true" /></method>
+ </configuration>
+</component>

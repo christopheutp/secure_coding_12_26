@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+ <configuration default="false" name="08 - flux" type="Application" factoryName="Application">
+  <option name="MAIN_CLASS_NAME" value="fr.traitements.flux.FileResourceDemo" />
+  <module name="demo04" />
+  <method v="2"><option name="Make" enabled="true" /></method>
+ </configuration>
+</component>
