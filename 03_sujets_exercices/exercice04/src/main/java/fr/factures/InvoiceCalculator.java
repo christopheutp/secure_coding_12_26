@@ -50,6 +50,7 @@ public class InvoiceCalculator {
     public int exportCents(BigDecimal amount) {
         return amount.movePointRight(2).intValue();
     }
+
     public BigDecimal total(BigDecimal subtotal, BigDecimal discountPercent, BigDecimal taxPercent) {
         BigDecimal net = subtotal.subtract(discount(subtotal, discountPercent));
         return net.add(tax(net, taxPercent));
