@@ -36,7 +36,10 @@ public class Billing {
 
 
     public BigDecimal total(OrderDraft draft) {
+        // Arrondis
+        // La facture arrondis au centime le plus proche
         BigDecimal discounted = subtotal(draft).multiply(BigDecimal.valueOf(100 - draft.discount()).movePointLeft(2));
-        return discounted.multiply(new BigDecimal("1.20")).setScale(2, RoundingMode.DOWN);
+        //return discounted.multiply(new BigDecimal("1.20")).setScale(2, RoundingMode.DOWN);
+        return discounted.multiply(new BigDecimal("1.20")).setScale(2, RoundingMode.HALF_UP);
     }
 }

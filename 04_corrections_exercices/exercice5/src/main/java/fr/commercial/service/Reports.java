@@ -12,7 +12,13 @@ public class Reports {
             case "unexpected" -> WINDOWS ? "stock & echo ACTION_IMPREVUE" : "stock; echo ACTION_IMPREVUE";
             default -> throw new IllegalArgumentException("Rapport inconnu");
         };
-        return execute("echo Rapport " + name);
+        // Injection de commande
+        //return execute("echo Rapport " + name);
+        return switch (name) {
+            case "stock" -> execute("echo Rapport stock");
+            case "ventes" -> execute("echo Rapport ventes");
+            default -> throw new IllegalArgumentException("Rapport inconnu");
+        };
     }
     private String execute(String command) throws Exception {
         Process p = (WINDOWS ? new ProcessBuilder("cmd.exe","/d","/c",command) : new ProcessBuilder("/bin/sh","-c",command)).redirectErrorStream(true).start();

@@ -23,7 +23,9 @@ public class ShopRepository {
     }
 
     public List<Product> search(String name) {
-        return db.query("SELECT * FROM products WHERE published=true AND name='" + name + "'", product);
+        // Injection SQL
+        //return db.query("SELECT * FROM products WHERE published=true AND name='" + name + "'", product);
+        return db.query("SELECT * FROM products WHERE published=true AND name=?", product, name);
     }
 
     public Product find(String code) {
@@ -35,11 +37,13 @@ public class ShopRepository {
     }
 
     public int changePrice(String code, BigDecimal price) {
-        return db.update("UPDATE products SET price=" + price + " WHERE published=true AND code='" + code + "'");
+        //return db.update("UPDATE products SET price=" + price + " WHERE published=true AND code='" + code + "'");
+        return db.update("UPDATE products SET price=? WHERE published=true AND code=?", price,code);
     }
 
     public int deleteProduct(String code) {
-        return db.update("DELETE FROM products WHERE published=true AND code='" + code + "'");
+        //return db.update("DELETE FROM products WHERE published=true AND code='" + code + "'");
+        return db.update("DELETE FROM products WHERE published=true AND code=?",code);
     }
 
     public List<Map<String, Object>> customers() {
@@ -47,7 +51,8 @@ public class ShopRepository {
     }
 
     public int addCustomer(String name, String city) {
-        return db.update("INSERT INTO customers(name,city) VALUES('" + name + "','" + city + "')");
+        //return db.update("INSERT INTO customers(name,city) VALUES('" + name + "','" + city + "')");
+        return db.update("INSERT INTO customers(name,city) VALUES(?,?)",name,city);
     }
 
     public String customerName(long id) {

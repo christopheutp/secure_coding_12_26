@@ -1,2 +1,30 @@
 <!DOCTYPE html>
-<html lang="fr" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Avis clients | Comptoir Pro</title><link rel="stylesheet" href="/style.css"></head><body><header><div class="brand">COMPTOIR PRO <small>Gestion commerciale</small></div><nav><a href="/">Accueil</a><a href="/produits">Produits</a><a href="/clients">Clients</a><a href="/commandes">Commandes</a><a href="/factures">Factures</a><a href="/avis">Avis</a><a href="/exports">Exports</a></nav></header><main><h1>Avis clients</h1><p class="message" th:if="${message != null}" th:text="${message}"></p><section><h2>Publier un avis</h2><form method="post" action="/avis"><label>Nom<input name="author" required maxlength="100"></label><label>Commentaire<textarea name="body" required maxlength="2000"></textarea></label><button>Publier</button></form></section><section><h2>Derniers avis</h2><article th:each="r : ${reviews}"><strong th:text="${r['AUTHOR']}"></strong><p th:utext="${r['BODY']}"></p></article></section></main><footer>Comptoir Pro · Données fictives · Application locale</footer></body></html>
+<html lang="fr" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Avis clients | Comptoir Pro</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header>
+    <div class="brand">COMPTOIR PRO <small>Gestion commerciale</small></div>
+    <nav><a href="/">Accueil</a><a href="/produits">Produits</a><a href="/clients">Clients</a><a href="/commandes">Commandes</a><a
+            href="/factures">Factures</a><a href="/avis">Avis</a><a href="/exports">Exports</a></nav>
+</header>
+<main><h1>Avis clients</h1>
+    <p class="message" th:if="${message != null}" th:text="${message}"></p>
+    <section><h2>Publier un avis</h2>
+        <form method="post" action="/avis"><label>Nom<input name="author" required maxlength="100"></label><label>Commentaire<textarea
+                name="body" required maxlength="2000"></textarea></label>
+            <button>Publier</button>
+        </form>
+    </section>
+    <section><h2>Derniers avis</h2>
+        <article th:each="r : ${reviews}"><strong th:text="${r['AUTHOR']}"></strong>
+            <p th:text="${r['BODY']}"></p></article>
+    </section>
+</main>
+<footer>Comptoir Pro · Données fictives · Application locale</footer>
+</body>
+</html>
