@@ -1,0 +1,9 @@
+<component name="ProjectRunConfigurationManager">
+    <configuration default="false" name="Expeditions" type="Application" factoryName="Application">
+        <option name="MAIN_CLASS_NAME" value="fr.logistique.expedition.Application"/>
+        <module name="exercice-6-bis"/>
+        <method v="2">
+            <option name="Make" enabled="true"/>
+        </method>
+    </configuration>
+</component>

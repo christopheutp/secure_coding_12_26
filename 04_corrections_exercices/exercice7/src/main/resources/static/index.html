@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Billetterie</title>
+    <link rel="stylesheet" href="/style.css">
+    <script defer src="/app.js"></script>
+</head>
+<body>
+<header>
+    <div class="wrap"><p class="eyebrow">ESPACE BILLETTERIE</p>
+        <h1>Gestion des événements et réservations</h1>
+        <p id="identite">Connexion…</p>
+        <button id="logout">Changer de compte</button>
+    </div>
+</header>
+<main class="wrap">
+    <section><h2>Catalogue des événements</h2><label>Rechercher un titre <input id="q" placeholder="Jazz"></label>
+        <button id="search">Rechercher</button>
+        <div id="events"></div>
+    </section>
+    <section><h2>Réservations</h2>
+        <button id="list">Actualiser les réservations</button>
+        <div id="orders"></div>
+        <label>Référence <input id="ref" value="RES-ALICE"></label>
+        <button id="detail">Consulter</button>
+    </section>
+    <section id="achat"><h2>Nouvelle réservation</h2>
+        <form id="buy"><label>Référence <input name="reference" value="RES-100" required></label><label>Événement <input
+                name="evenementId" value="EV-100" required></label><label>Quantité <input name="quantite" type="number"
+                                                                                          value="1" min="1" max="4"
+                                                                                          required></label><label>Courriel
+            <input name="courriel" type="email" value="client@example.invalid" required></label><label>Note <textarea
+                name="note" maxlength="200"></textarea></label>
+            <button>Réserver</button>
+        </form>
+    </section>
+    <section id="refund"><h2>Remboursements</h2><label>Référence <input id="refundref" value="RES-ALICE"></label><label>Motif
+        <input id="motif" value="Annulation demandée"></label>
+        <button id="request">Enregistrer la demande</button>
+        <button id="approve">Valider la demande</button>
+    </section>
+    <section><h2>Dernière réponse HTTP</h2>
+        <p id="status" role="status">Aucune requête.</p>
+        <pre id="result"></pre>
+        <p><a href="/actuator/health" target="_blank" rel="noopener">État du service</a> · <a href="/actuator/info"
+                                                                                              target="_blank"
+                                                                                              rel="noopener">Informations
+            techniques</a></p></section>
+</main>
+</body>
+</html>

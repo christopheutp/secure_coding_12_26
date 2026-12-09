@@ -1,0 +1,122 @@
+:root {
+    font: 16px/1.55 system-ui, sans-serif;
+    color: #233447;
+    background: #f2f5f8
+}
+
+* {
+    box-sizing: border-box
+}
+
+body {
+    margin: 0
+}
+
+.wrap {
+    max-width: 980px;
+    margin: auto;
+    padding: 20px
+}
+
+header {
+    background: #17334d;
+    color: white
+}
+
+h1 {
+    font-size: clamp(1.5rem, 4vw, 2.4rem);
+    line-height: 1.2;
+    margin: .4em 0
+}
+
+.eyebrow {
+    letter-spacing: .15em;
+    font-size: .75rem
+}
+
+section {
+    background: white;
+    border: 1px solid #d5dfe8;
+    border-radius: 8px;
+    padding: 22px;
+    margin: 18px 0
+}
+
+h2 {
+    font-size: 1.25rem;
+    margin-top: 0
+}
+
+label {
+    display: block;
+    margin: 10px 0
+}
+
+input, textarea {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    padding: 9px;
+    border: 1px solid #9faebd;
+    border-radius: 5px;
+    font: inherit
+}
+
+button {
+    background: #254f79;
+    color: white;
+    border: 0;
+    border-radius: 5px;
+    padding: 10px 15px;
+    font: inherit;
+    cursor: pointer;
+    margin: 4px 0
+}
+
+button:hover {
+    background: #17334d
+}
+
+pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    background: #eef2f6;
+    padding: 14px;
+    border-radius: 6px;
+    min-height: 60px
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: auto
+}
+
+td, th {
+    padding: 9px;
+    text-align: left;
+    border-bottom: 1px solid #e1e7ec;
+    overflow-wrap: anywhere
+}
+
+a {
+    color: #235789
+}
+
+.table-wrap {
+    overflow: auto
+}
+
+form {
+    display: grid;
+    grid-template-columns:repeat(auto-fit, minmax(210px, 1fr));
+    gap: 8px
+}
+
+form button {
+    align-self: end
+}
+
+[hidden] {
+    display: none !important
+}
