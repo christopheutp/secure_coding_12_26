@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8"/>
+    <meta content="width=device-width,initial-scale=1" name="viewport"/>
+    <title>Demo 6 — Sécurité applicative</title>
+    <link href="style.css" rel="stylesheet"/>
+    <script defer="" src="app.js"></script>
+</head>
+<body>
+<header id="accueil">
+    <div class="wrap">
+        <div class="eyebrow">JAVA 21 / SPRING BOOT / OWASP 2025</div>
+        <h1>OWASP Top 10:2025 — Java &amp; Spring Boot</h1>
+        <p class="lead">Cinq catégories de risques expliquées, illustrées par des vulnérabilités Java réelles et leurs
+            corrections.</p>
+        <nav><a href="#xxe">A02 · XXE</a><a href="#xpath">A05 · Injection XPath</a><a href="#ssrf">A01 · SSRF</a><a
+                href="#exceptions">A10 · Exceptions</a><a href="#logs">A09 · Journalisation</a><a href="#synthese">Synthèse</a>
+        </nav>
+    </div>
+</header>
+<main class="wrap">
+    <section class="intro">
+        <div class="eyebrow">Référentiel de sécurité</div>
+        <h2>Comprendre le Top 10 OWASP</h2>
+        <p>OWASP (Open Worldwide Application Security Project) publie un document de sensibilisation aux risques majeurs
+            des applications web. Le Top 10:2025 regroupe des familles de risques, et non dix vulnérabilités isolées. Ce
+            n’est ni une liste exhaustive ni un classement de fréquence propre à Spring Boot.</p>
+        <p><strong>CWE</strong> (Common Weakness Enumeration) identifie un type de faiblesse technique ; une catégorie
+            OWASP regroupe plusieurs CWE. Une vulnérabilité concrète illustre un ou plusieurs risques selon sa cause.
+        </p>
+        <p><a href="https://top10.owasp.org/2025/0x00_2025-Introduction/">Lire le référentiel officiel OWASP Top
+            10:2025</a></p>
+        <h3>Les dix catégories</h3>
+        <div class="category-row"><strong>A01</strong>
+            <div><a href="https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/">Broken Access Control</a>
+                <div class="muted">Contrôles d’accès défaillants</div>
+            </div>
+            <a class="jump" href="#ssrf">Voir la démonstration</a></div>
+        <div class="category-row"><strong>A02</strong>
+            <div><a href="https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/">Security
+                Misconfiguration</a>
+                <div class="muted">Configuration de sécurité incorrecte</div>
+            </div>
+            <a class="jump" href="#xxe">Voir la démonstration</a></div>
+        <div class="category-row"><strong>A03</strong>
+            <div><a href="https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/">Software Supply Chain
+                Failures</a>
+                <div class="muted">Chaîne d’approvisionnement logicielle</div>
+            </div>
+            <span class="muted">Non démontré ici</span></div>
+        <div class="category-row"><strong>A04</strong>
+            <div><a href="https://top10.owasp.org/2025/A04_2025-Cryptographic_Failures/">Cryptographic Failures</a>
+                <div class="muted">Défaillances cryptographiques</div>
+            </div>
+            <span class="muted">Non démontré ici</span></div>
+        <div class="category-row"><strong>A05</strong>
+            <div><a href="https://top10.owasp.org/2025/A05_2025-Injection/">Injection</a>
+                <div class="muted">Injections</div>
+            </div>
+            <a class="jump" href="#xpath">Voir la démonstration</a></div>
+        <div class="category-row"><strong>A06</strong>
+            <div><a href="https://top10.owasp.org/2025/A06_2025-Insecure_Design/">Insecure Design</a>
+                <div class="muted">Conception non sécurisée</div>
+            </div>
+            <span class="muted">Non démontré ici</span></div>
+        <div class="category-row"><strong>A07</strong>
+            <div><a href="https://top10.owasp.org/2025/A07_2025-Authentication_Failures/">Authentication Failures</a>
+                <div class="muted">Défaillances d’authentification</div>
+            </div>
+            <span class="muted">Non démontré ici</span></div>
+        <div class="category-row"><strong>A08</strong>
+            <div><a href="https://top10.owasp.org/2025/A08_2025-Software_or_Data_Integrity_Failures/">Software or Data
+                Integrity Failures</a>
+                <div class="muted">Intégrité du logiciel et des données</div>
+            </div>
+            <span class="muted">Non démontré ici</span></div>
+        <div class="category-row"><strong>A09</strong>
+            <div><a href="https://top10.owasp.org/2025/A09_2025-Security_Logging_and_Alerting_Failures/">Security
+                Logging &amp; Alerting Failures</a>
+                <div class="muted">Journalisation et alertes insuffisantes</div>
+            </div>
+            <a class="jump" href="#logs">Voir la démonstration</a></div>
+        <div class="category-row"><strong>A10</strong>
+            <div><a href="https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions/">Mishandling of
+                Exceptional Conditions</a>
+                <div class="muted">Gestion incorrecte des situations exceptionnelles</div>
+            </div>
+            <a class="jump" href="#exceptions">Voir la démonstration</a></div>
+        <h3>Comment utiliser le laboratoire</h3>
+        <p>Pour chaque catégorie, lire les exemples Java/Spring, identifier la faiblesse illustrée, examiner le code et
+            comparer les résultats réels sur les cas normal et anormal. Toutes les données et cibles sont fictives et
+            locales. Les exemples théoriques complémentaires ne sont pas exécutables dans ce projet.</p></section>
+    <section class="lab" id="xxe">
+        <div class="eyebrow">OWASP TOP 10:2025 · Configuration de sécurité incorrecte</div>
+        <h2>A02 — Security Misconfiguration</h2>
+        <p class="lead category-lead">Une application peut être vulnérable alors que sa logique métier est correcte : un
+            réglage trop permissif d’un framework, d’un serveur ou d’une bibliothèque suffit.</p>
+        <h3>Exemples dans Java et Spring Boot</h3>
+        <p>Dans Spring Boot, exposer des endpoints Actuator sensibles sans autorisation, activer des détails d’erreur en
+            production ou laisser un parseur traiter des ressources externes non nécessaires sont des exemples
+            représentatifs.</p>
+        <div class="example"><strong>Exemple représentatif</strong>
+            <p>Actuator : limiter les endpoints exposés et vérifier leurs autorisations. Un endpoint de santé public ne
+                constitue pas automatiquement une faille.</p></div>
+        <h3>Vulnérabilité démontrée : XXE — Entités XML externes</h3>
+        <p>XXE illustre ce même principe au niveau d’une bibliothèque Java : le parseur reçoit des droits dont il n’a
+            pas besoin. Le problème est la configuration, pas le format XML lui-même.</p>
+        <p class="demo-lead">Un parseur XML peut lire un fichier extérieur au document lorsqu’il développe une entité
+            externe. Si ce comportement est autorisé sur une entrée non fiable, des données du serveur peuvent être
+            divulguées.</p>
+        <p class="refs"><a href="https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/" rel="noopener"
+                           target="_blank">OWASP A02:2025 — Security Misconfiguration</a> · <a
+                href="https://cwe.mitre.org/data/definitions/611.html" rel="noopener" target="_blank">CWE-611</a> · <a
+                href="https://cheatsheetseries.owasp.org/cheatsheets/XML_External_Entity_Prevention_Cheat_Sheet.html"
+                rel="noopener" target="_blank">Guide de prévention OWASP</a></p>
+        <h3>1. Comprendre</h3>
+        <p>XML représente des données structurées par des balises. Une DTD (Document Type Definition) décrit notamment
+            des entités, c’est-à-dire des valeurs réutilisables. Une entité externe désigne une ressource hors du
+            document ; le parseur peut remplacer sa référence par le contenu de cette ressource. XXE signifie XML
+            External Entity. Le risque vient ici de la configuration du parseur, d’où A02 en 2025.</p>
+        <div class="flow">Document XML → parseur → lecture du fichier externe → contenu divulgué</div>
+        <p><strong>Risque :</strong> Lecture de fichiers accessibles au processus, appels réseau indirects, parfois déni
+            de service. Ici seul un fichier temporaire contenant un texte fictif est accessible via le scénario proposé.
+        </p>
+        <h3>2. Localiser le problème et la correction</h3>
+        <p class="location">IntelliJ : src/main/java/fr/securelab/Xxe.java. Les deux méthodes sont dans la même
+            classe.</p>
+        <div class="code-stack">
+            <article class="bad"><h4>Version vulnérable</h4>
+                <div class="file">Xxe.java · lignes 36–44 · vulnerable()</div>
+                <button class="copy-code" type="button">Copier le code</button>
+                <pre class="code">    <span class="keyword">public</span> <span class="keyword">static</span> String vulnerable(String xml) <span
+                        class="keyword">throws</span> Exception {
+        <span class="keyword">var</span> factory = DocumentBuilderFactory.newInstance();
+        <span class="comment">// La DTD (déclaration de type de document) peut définir une entité externe.</span>
+        factory.setFeature(<span class="string">"http://apache.org/xml/features/disallow-doctype-decl"</span>, <span
+                            class="keyword">false</span>);
+        factory.setFeature(<span class="string">"http://xml.org/sax/features/external-general-entities"</span>, <span
+                            class="keyword">true</span>);
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, <span class="string">"file"</span>);
+        <span class="keyword">var</span> builder = factory.newDocumentBuilder();
+        <span class="keyword">return</span> builder.parse(<span class="keyword">new</span> InputSource(<span
+                            class="keyword">new</span> StringReader(xml))).getDocumentElement().getTextContent();
+    }</pre>
+                <p>Les trois réglages de la méthode vulnerable autorisent explicitement les DTD, les entités générales
+                    externes et le protocole file. Le parseur lit donc réellement le fichier désigné.</p></article>
+            <article class="good"><h4>Version corrigée</h4>
+                <div class="file">Xxe.java · lignes 46–58 · corrige()</div>
+                <button class="copy-code" type="button">Copier le code</button>
+                <pre class="code">    <span class="keyword">public</span> <span class="keyword">static</span> String corrige(String xml) <span
+                        class="keyword">throws</span> Exception {
+        <span class="keyword">var</span> factory = DocumentBuilderFactory.newInstance();
+        <span class="comment">// Refuser toute DTD et interdire les accès externes, même en cas de configuration modifiée.</span>
+        factory.setFeature(<span class="string">"http://apache.org/xml/features/disallow-doctype-decl"</span>, <span
+                            class="keyword">true</span>);
+        factory.setFeature(<span class="string">"http://xml.org/sax/features/external-general-entities"</span>, <span
+                            class="keyword">false</span>);
+        factory.setFeature(<span class="string">"http://xml.org/sax/features/external-parameter-entities"</span>, <span
+                            class="keyword">false</span>);
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_DTD, <span class="string">""</span>);
+        factory.setAttribute(XMLConstants.ACCESS_EXTERNAL_SCHEMA, <span class="string">""</span>);
+        factory.setXIncludeAware(<span class="keyword">false</span>);
+        <span class="keyword">var</span> builder = factory.newDocumentBuilder();
+        builder.setErrorHandler(<span class="keyword">new</span> DefaultHandler());
+        <span class="keyword">return</span> builder.parse(<span class="keyword">new</span> InputSource(<span
+                            class="keyword">new</span> StringReader(xml))).getDocumentElement().getTextContent();
+    }</pre>
+                <p>La première instruction de configuration interdit les DTD. Les réglages suivants désactivent les
+                    entités externes et l’accès externe aux DTD et schémas ; XInclude est aussi désactivé.
+                    L’interdiction doit échouer si le parseur ne sait pas appliquer ces réglages.</p></article>
+        </div>
+        <h3>3. Exécuter les deux versions</h3>
+        <p>Les boutons envoient deux requêtes POST au serveur. Les réponses et statuts HTTP ci-dessous proviennent des
+            exécutions réelles. Commencer par le cas normal, puis tester le cas anormal.</p>
+        <div class="actions">
+            <button data-case="normal" data-id="xxe">Comparer le cas normal</button>
+            <button data-case="anormal" data-id="xxe">Comparer le cas anormal</button>
+            <span class="state" id="xxe-state" role="status"></span></div>
+        <div class="pair results">
+            <article class="bad"><h4>Résultat vulnérable</h4>
+                <pre id="xxe-vulnerable">En attente d’exécution</pre>
+            </article>
+            <article class="good"><h4>Résultat corrigé</h4>
+                <pre id="xxe-corrige">En attente d’exécution</pre>
+            </article>
+        </div>
+        <details>
+            <summary>Résultats attendus pour vérifier l’exécution</summary>
+            <p><strong>Normal :</strong> XML ordinaire : Bonjour dans les deux versions.</p>
+            <p><strong>Anormal :</strong> XML avec entité externe : le texte confidentiel fictif apparaît dans la
+                version vulnérable ; HTTP 400 dans la version corrigée.</p></details>
+        <h3>4. À retenir et limites</h3>
+        <p><strong>À l’échelle de la catégorie :</strong> Adopter une configuration restrictive par défaut, inventorier
+            les interfaces exposées et tester les réglages réellement actifs.</p>
+        <p>Un schéma XSD contrôle la structure des données, pas à lui seul la résolution des entités. Prévoir aussi des
+            limites de taille et de profondeur. Si des DTD sont indispensables, définir une politique de résolution
+            strictement contrôlée.</p><a href="#accueil">Retour au sommaire ↑</a></section>
+    <section class="lab" id="xpath">
+        <div class="eyebrow">OWASP TOP 10:2025 · Injections</div>
+        <h2>A05 — Injection</h2>
+        <p class="lead category-lead">Une injection survient lorsqu’une donnée externe est interprétée comme une partie
+            de la syntaxe d’une requête, d’une commande ou d’un document exécutable.</p>
+        <h3>Exemples dans Java et Spring Boot</h3>
+        <p>En Java : requêtes SQL ou JPQL concaténées, commandes construites à partir de texte externe, filtres LDAP ou
+            XPath et sorties HTML non encodées.</p>
+        <div class="example"><strong>Exemple représentatif</strong>
+            <p>SQL/JPQL : utiliser des paramètres liés plutôt que concaténer une valeur dans une requête. Pour HTML,
+                utiliser un encodage adapté au contexte de sortie.</p></div>
+        <h3>Vulnérabilité démontrée : Injection XPath</h3>
+        <p>XPath est un langage de sélection de données XML. Il permet de revoir le principe de séparation entre syntaxe
+            et données déjà rencontré avec SQL, dans un autre interpréteur.</p>
+        <p class="demo-lead">Une valeur de recherche concaténée dans une expression XPath peut changer le filtre au lieu
+            de rester une simple donnée. Une variable XPath sépare la valeur de la syntaxe.</p>
+        <p class="refs"><a href="https://top10.owasp.org/2025/A05_2025-Injection/" rel="noopener" target="_blank">OWASP
+            A05:2025 — Injection</a> · <a href="https://cwe.mitre.org/data/definitions/643.html" rel="noopener"
+                                          target="_blank">CWE-643</a> · <a
+                href="https://cheatsheetseries.owasp.org/cheatsheets/XPath_Injection_Prevention_Cheat_Sheet.html"
+                rel="noopener" target="_blank">Guide de prévention OWASP</a></p>
+        <h3>1. Comprendre</h3>
+        <p>XPath est un langage de sélection de nœuds XML. Dans /items/item[name=…]/name, les crochets définissent un
+            filtre. Si le texte externe est inséré dans l’expression, les guillemets et opérateurs qu’il contient
+            peuvent modifier la condition. Le moteur interprète alors une requête différente de celle prévue. Même
+            principe que l’injection SQL, mais l’interpréteur est XPath.</p>
+        <div class="flow">Valeur externe → expression XPath → filtre modifié → résultats supplémentaires</div>
+        <p><strong>Risque :</strong> Retour de données non demandées, contournement de filtres et parfois de contrôles
+            d’accès. Les deux valeurs alpha et beta sont fictives.</p>
+        <h3>2. Localiser le problème et la correction</h3>
+        <p class="location">IntelliJ : src/main/java/fr/securelab/XPathInjection.java. Les deux méthodes sont dans la
+            même classe.</p>
+        <div class="code-stack">
+            <article class="bad"><h4>Version vulnérable</h4>
+                <div class="file">XPathInjection.java · lignes 30–35 · vulnerable()</div>
+                <button class="copy-code" type="button">Copier le code</button>
+                <pre class="code">    <span class="keyword">public</span> <span class="keyword">static</span> NodeList vulnerable(Document doc, String nom) <span
+                        class="keyword">throws</span> Exception {
+        <span class="keyword">var</span> xpath = XPathFactory.newInstance().newXPath();
+        <span class="comment">// Les caractères de la valeur peuvent devenir des opérateurs XPath.</span>
+        String expression = <span class="string">"/items/item[name='"</span> + nom + <span
+                            class="string">"']/name"</span>;
+        <span class="keyword">return</span> (NodeList) xpath.evaluate(expression, doc, XPathConstants.NODESET);
+    }</pre>
+                <p>La ligne String expression concatène nom dans la syntaxe XPath. Le moteur analyse le texte complet
+                    comme une expression.</p></article>
+            <article class="good"><h4>Version corrigée</h4>
+                <div class="file">XPathInjection.java · lignes 37–42 · corrige()</div>
+                <button class="copy-code" type="button">Copier le code</button>
+                <pre class="code">    <span class="keyword">public</span> <span class="keyword">static</span> NodeList corrige(Document doc, String nom) <span
+                        class="keyword">throws</span> Exception {
+        <span class="keyword">var</span> xpath = XPathFactory.newInstance().newXPath();
+        <span class="comment">// $nom est une variable, résolue en chaîne de caractères indépendamment de la syntaxe.</span>
+        xpath.setXPathVariableResolver(variable -&gt; variable.getLocalPart().equals(<span class="string">"nom"</span>) ? nom : <span
+                            class="keyword">null</span>);
+        <span class="keyword">return</span> (NodeList) xpath.evaluate(<span
+                            class="string">"/items/item[name=$nom]/name"</span>, doc, XPathConstants.NODESET);
+    }</pre>
+                <p>L’expression reste constante avec $nom. setXPathVariableResolver associe cette variable à la valeur
+                    Java ; le moteur reçoit une chaîne et ne la réinterprète pas comme un opérateur.</p></article>
+        </div>
+        <h3>3. Exécuter les deux versions</h3>
+        <p>Les boutons envoient deux requêtes POST au serveur. Les réponses et statuts HTTP ci-dessous proviennent des
+            exécutions réelles. Commencer par le cas normal, puis tester le cas anormal.</p>
+        <div class="actions">
+            <button data-case="normal" data-id="xpath">Comparer le cas normal</button>
+            <button data-case="anormal" data-id="xpath">Comparer le cas anormal</button>
+            <span class="state" id="xpath-state" role="status"></span></div>
+        <div class="pair results">
+            <article class="bad"><h4>Résultat vulnérable</h4>
+                <pre id="xpath-vulnerable">En attente d’exécution</pre>
+            </article>
+            <article class="good"><h4>Résultat corrigé</h4>
+                <pre id="xpath-corrige">En attente d’exécution</pre>
+            </article>
+        </div>
+        <details>
+            <summary>Résultats attendus pour vérifier l’exécution</summary>
+            <p><strong>Normal :</strong> Recherche alpha : [alpha] dans les deux versions.</p>
+            <p><strong>Anormal :</strong> Recherche contenant des opérateurs : [alpha, beta] dans la version vulnérable,
+                [] dans la version corrigée. HTTP 200 dans les deux cas, car une recherche vide est valide.</p>
+        </details>
+        <h3>4. À retenir et limites</h3>
+        <p><strong>À l’échelle de la catégorie :</strong> Choisir une API paramétrée, valider les entrées selon les
+            règles métier et encoder les sorties selon leur contexte.</p>
+        <p>Le paramétrage ne remplace ni les habilitations ni la validation métier. Le document est ici une constante
+            fiable ; un document externe nécessiterait aussi un parseur sécurisé.</p><a href="#accueil">Retour au
+        sommaire ↑</a></section>
+    <section class="lab" id="ssrf">
+        <div class="eyebrow">OWASP TOP 10:2025 · Contrôles d’accès défaillants</div>
+        <h2>A01 — Broken Access Control</h2>
+        <p class="lead category-lead">Un contrôle d’accès défaillant permet une action ou une consultation en dehors des
+            autorisations prévues. L’identité de l’utilisateur ne suffit pas : chaque opération doit respecter une
+            politique.</p>
+        <h3>Exemples dans Java et Spring Boot</h3>
+        <p>Dans une API Spring : accès à la ressource d’un autre utilisateur (IDOR), endpoint administratif mal protégé,
+            requête serveur vers une destination interdite (SSRF).</p>
+        <div class="example"><strong>Exemple représentatif</strong>
+            <p>IDOR : une recherche par identifiant doit être accompagnée d’une vérification des droits sur la ressource
+                ; une authentification réussie ne remplace pas cette vérification.</p></div>
+        <h3>Vulnérabilité démontrée : SSRF — Requête forgée côté serveur</h3>
+        <p>SSRF (Server-Side Request Forgery) illustre le contrôle des destinations accessibles au serveur. Un client ne
+            doit pas pouvoir utiliser le serveur comme intermédiaire pour atteindre une ressource interdite.</p>
+        <p class="demo-lead">Quand une API récupère une URL pour un client, elle agit avec les possibilités réseau du
+            serveur. Sans contrôle de la destination, le client peut lui faire appeler une ressource qu’il ne devrait
+            pas pouvoir atteindre.</p>
+        <p class="refs"><a href="https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/" rel="noopener"
+                           target="_blank">OWASP A01:2025 — Broken Access Control</a> · <a
+                href="https://cwe.mitre.org/data/definitions/918.html" rel="noopener" target="_blank">CWE-918</a> · <a
+                href="https://cheatsheetseries.owasp.org/cheatsheets/Server_Side_Request_Forgery_Prevention_Cheat_Sheet.html"
+                rel="noopener" target="_blank">Guide de prévention OWASP</a></p>
+        <h3>1. Comprendre</h3>
+        <p>SSRF signifie Server-Side Request Forgery. Le navigateur demande une récupération ; c’est le serveur qui
+            réalise ensuite la requête HTTP. Il faut distinguer une URI syntaxiquement valide d’une destination
+            autorisée. Une URI identifie une ressource ; HTTP est ici le protocole utilisé. La politique de sécurité
+            décide quelles destinations sont permises, pas URI.create.</p>
+        <div class="flow">Client → API Spring → client HTTP Java → service cible local</div>
+        <p><strong>Risque :</strong> Accès à des services internes ou à des données non destinées au client. Les deux
+            routes de ce laboratoire sont servies par un mini-serveur local éphémère, non par un réseau réel. Le
+            scénario représente la frontière d’autorisation, pas une isolation réseau effective entre deux machines.</p>
+        <h3>2. Localiser le problème et la correction</h3>
+        <p class="location">IntelliJ : src/main/java/fr/securelab/Ssrf.java. Les deux méthodes sont dans la même
+            classe.</p>
+        <div class="code-stack">
+            <article class="bad"><h4>Version vulnérable</h4>
+                <div class="file">Ssrf.java · lignes 34–38 · vulnerable()</div>
+                <button class="copy-code" type="button">Copier le code</button>
+                <pre class="code">    <span class="keyword">public</span> <span class="keyword">static</span> Resultat vulnerable(URI demandee) <span
+                        class="keyword">throws</span> Exception {
+        <span class="comment">// L'URL est syntaxiquement valide, mais aucune politique d'autorisation n'est appliquée.</span>
+        String contenu = lire(demandee);
+        <span class="keyword">return</span> <span class="keyword">new</span> Resultat(200, demandee.toString(), contenu, <span
+                            class="string">"Le serveur a exécuté la requête HTTP demandée."</span>);
+    }</pre>
+                <p>vulnerable appelle lire(demandee) sans vérifier si la destination correspond à la politique. Le
+                    client HTTP envoie une vraie requête au service cible.</p></article>
+            <article class="good"><h4>Version corrigée</h4>
+                <div class="file">Ssrf.java · lignes 40–46 · corrige()</div>
+                <button class="copy-code" type="button">Copier le code</button>
+                <pre class="code">    <span class="keyword">public</span> <span class="keyword">static</span> Resultat corrige(URI demandee, URI autorisee) <span
+                        class="keyword">throws</span> Exception {
+        <span class="comment">// Comparer la destination complète, pas un fragment du nom d'hôte.</span>
+        <span class="keyword">if</span> (!autorisee.equals(demandee)) {
+            <span class="keyword">return</span> <span
+                            class="keyword">new</span> Resultat(403, demandee.toString(), <span class="string">"Destination refusée"</span>, <span
+                            class="string">"Aucun appel HTTP n'est effectué."</span>);
+        }
+        <span class="keyword">return</span> <span class="keyword">new</span> Resultat(200, demandee.toString(), lire(demandee), <span
+                            class="string">"La destination autorisée reste accessible."</span>);
+    }</pre>
+                <p>corrige compare la destination complète à une URI de confiance avant tout appel. Si elle diffère,
+                    HTTP 403. Les redirections sont désactivées dans lire : pas de changement de destination après le
+                    contrôle.</p></article>
+        </div>
+        <details>
+            <summary>Voir le client HTTP réellement utilisé</summary>
+            <pre>    private static String lire(URI uri) throws Exception {
+        // Aucun suivi des redirections, qui pourraient changer la destination après validation.
+        try (HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(2))
+                .followRedirects(HttpClient.Redirect.NEVER).build()) {
+            var requete = HttpRequest.newBuilder(uri).timeout(Duration.ofSeconds(2)).GET().build();
+            return client.send(requete, HttpResponse.BodyHandlers.ofString()).body();
+        }
+    }
+
+</pre>
+        </details>
+        <h3>3. Exécuter les deux versions</h3>
+        <p>Les boutons envoient deux requêtes POST au serveur. Les réponses et statuts HTTP ci-dessous proviennent des
+            exécutions réelles. Commencer par le cas normal, puis tester le cas anormal.</p>
+        <div class="actions">
+            <button data-case="normal" data-id="ssrf">Comparer le cas normal</button>
+            <button data-case="anormal" data-id="ssrf">Comparer le cas anormal</button>
+            <span class="state" id="ssrf-state" role="status"></span></div>
+        <div class="pair results">
+            <article class="bad"><h4>Résultat vulnérable</h4>
+                <pre id="ssrf-vulnerable">En attente d’exécution</pre>
+            </article>
+            <article class="good"><h4>Résultat corrigé</h4>
+                <pre id="ssrf-corrige">En attente d’exécution</pre>
+            </article>
+        </div>
+        <details>
+            <summary>Résultats attendus pour vérifier l’exécution</summary>
+            <p><strong>Normal :</strong> Route /public : CONTENU_PUBLIC dans les deux versions.</p>
+            <p><strong>Anormal :</strong> Route /interne : INFORMATION_INTERNE_FICTIVE en vulnérable, HTTP 403 en
+                corrigé.</p></details>
+        <h3>4. À retenir et limites</h3>
+        <p><strong>À l’échelle de la catégorie :</strong> Refuser par défaut, vérifier les droits côté serveur et
+            appliquer une politique explicite aux destinations réseau.</p>
+        <p>Une liste exacte d’URI fixes est adaptée à ce cas. Pour des domaines dynamiques, il faut traiter DNS,
+            adresses privées, redirections, ports, limites de réponse et filtrage réseau. Ici aucun choix d’URL libre et
+            aucun appel Internet. Le port éphémère change entre les exécutions, mais la route testée est identique. Le
+            compteur de requêtes réellement reçues par la cible confirme le blocage avant l’appel.</p><a
+            href="#accueil">Retour au sommaire ↑</a></section>
+    <section class="lab" id="exceptions">
+        <div class="eyebrow">OWASP TOP 10:2025 · Gestion incorrecte des situations exceptionnelles</div>
+        <h2>A10 — Mishandling of Exceptional Conditions</h2>
+        <p class="lead category-lead">Une situation exceptionnelle devient un risque de sécurité lorsque le programme
+            poursuit une opération dans un état non valide, ignore un échec ou accorde un accès malgré une erreur.</p>
+        <h3>Exemples dans Java et Spring Boot</h3>
+        <p>En Spring : exception interceptée puis ignorée, transaction partiellement exécutée, réponse HTTP de succès
+            erronée, décision d’autorisation permissive après une panne.</p>
+        <div class="example"><strong>Exemple représentatif</strong>
+            <p>Une opération transactionnelle doit signaler son échec et appliquer une politique de rollback adaptée.
+                Une erreur métier et une panne technique ne produisent pas nécessairement le même statut HTTP.</p></div>
+        <h3>Vulnérabilité démontrée : Exceptions — Faux succès HTTP</h3>
+        <p>Le laboratoire isole une erreur d’écriture de fichier pour montrer pourquoi un succès annoncé ne garantit pas
+            que l’opération a réellement eu lieu.</p>
+        <p class="demo-lead">Ignorer une exception peut laisser une API annoncer un succès alors que l’opération a
+            échoué. Il faut propager l’échec et ne confirmer le succès qu’après une opération effectivement
+            réalisée.</p>
+        <p class="refs"><a href="https://top10.owasp.org/2025/A10_2025-Mishandling_of_Exceptional_Conditions/"
+                           rel="noopener" target="_blank">OWASP A10:2025 — Mishandling of Exceptional Conditions</a> ·
+            <a href="https://cwe.mitre.org/data/definitions/390.html" rel="noopener" target="_blank">CWE-390</a></p>
+        <h3>1. Comprendre</h3>
+        <p>Une exception signale qu’une méthode ne peut pas terminer normalement. IOException est une erreur
+            d’entrée/sortie : ici l’écriture échoue car le dossier parent est absent. HTTP 200 indique une requête
+            réussie ; HTTP 500 une erreur technique côté serveur. @RestControllerAdvice centralise le traitement des
+            exceptions d’un contrôleur Spring et @ExceptionHandler associe un type d’exception à une réponse.</p>
+        <div class="flow">Écriture → IOException → exception ignorée → faux HTTP 200</div>
+        <p><strong>Risque :</strong> État incohérent, perte de données, client trompé, absence de signalement de
+            l’incident. Un détail technique ou une stack trace ne doit pas être envoyé à l’utilisateur.</p>
+        <h3>2. Localiser le problème et la correction</h3>
+        <p class="location">IntelliJ : src/main/java/fr/securelab/Exceptions.java. Les deux méthodes sont dans la même
+            classe.</p>
+        <div class="code-stack">
+            <article class="bad"><h4>Version vulnérable</h4>
+                <div class="file">Exceptions.java · lignes 34–41 · vulnerable()</div>
+                <button class="copy-code" type="button">Copier le code</button>
+                <pre class="code">    <span class="keyword">public</span> <span class="keyword">static</span> Resultat vulnerable(Path cible) {
+        <span class="keyword">try</span> {
+            Files.writeString(cible, <span class="string">"DONNEE_FICTIVE"</span>);
+        } <span class="keyword">catch</span> (IOException e) {
+            <span class="comment">// L'échec est ignoré ; l'exécution continue vers la réponse de succès.</span>
+        }
+        <span class="keyword">return</span> <span class="keyword">new</span> Resultat(200, <span
+                            class="string">""</span>, <span class="string">"Écriture réussie"</span>, <span
+                            class="string">"La réponse de succès est inconditionnelle."</span>);
+    }</pre>
+                <p>Le bloc catch est vide. Après l’échec réel de Files.writeString, la méthode continue vers le résultat
+                    200.</p></article>
+            <article class="good"><h4>Version corrigée</h4>
+                <div class="file">Exceptions.java · lignes 43–47 · corrige()</div>
+                <button class="copy-code" type="button">Copier le code</button>
+                <pre class="code">    <span class="keyword">public</span> <span class="keyword">static</span> Resultat corrige(Path cible) <span
+                        class="keyword">throws</span> IOException {
+        <span class="comment">// L'exception remonte : cette méthode ne peut plus annoncer un faux succès.</span>
+        Files.writeString(cible, <span class="string">"DONNEE_FICTIVE"</span>);
+        <span class="keyword">return</span> <span class="keyword">new</span> Resultat(200, <span
+                            class="string">""</span>, <span class="string">"Écriture réussie"</span>, <span
+                            class="string">"Le succès suit une écriture effective."</span>);
+    }</pre>
+                <p>La méthode corrigée laisse remonter IOException. executer ajoute la constatation de l’état du fichier
+                    à une exception dédiée, puis GestionErreurs.erreurEcriture produit HTTP 500 et journalise le type
+                    d’erreur côté serveur.</p></article>
+        </div>
+        <h3>Traitement HTTP dans Spring</h3>
+        <div class="file">GestionErreurs.java · lignes 11–16 · erreurEcriture()</div>
+        <button class="copy-code" type="button">Copier le code</button>
+        <pre class="code">    @ExceptionHandler(Exceptions.EcritureImpossible.class)
+    <span class="keyword">public</span> ResponseEntity&lt;Resultat&gt; erreurEcriture(Exceptions.EcritureImpossible e) {
+        LoggerFactory.getLogger(GestionErreurs.class).warn(<span class="string">"Échec d'une opération d'entrée/sortie : {}"</span>, e.getClass().getSimpleName());
+        <span class="keyword">return</span> ResponseEntity.status(500).body(<span class="keyword">new</span> Resultat(500, <span
+                    class="string">"Écrire dans un dossier absent"</span>,
+                <span class="string">"Opération impossible\nFichier réellement créé : "</span> + e.fichierCree(), <span
+                    class="string">"L'erreur technique est propagée ; aucun succès n'est annoncé."</span>));
+    }</pre>
+        <h3>3. Exécuter les deux versions</h3>
+        <p>Les boutons envoient deux requêtes POST au serveur. Les réponses et statuts HTTP ci-dessous proviennent des
+            exécutions réelles. Commencer par le cas normal, puis tester le cas anormal.</p>
+        <div class="actions">
+            <button data-case="normal" data-id="exceptions">Comparer le cas normal</button>
+            <button data-case="anormal" data-id="exceptions">Comparer le cas anormal</button>
+            <span class="state" id="exceptions-state" role="status"></span></div>
+        <div class="pair results">
+            <article class="bad"><h4>Résultat vulnérable</h4>
+                <pre id="exceptions-vulnerable">En attente d’exécution</pre>
+            </article>
+            <article class="good"><h4>Résultat corrigé</h4>
+                <pre id="exceptions-corrige">En attente d’exécution</pre>
+            </article>
+        </div>
+        <details>
+            <summary>Résultats attendus pour vérifier l’exécution</summary>
+            <p><strong>Normal :</strong> Écriture dans un dossier existant : HTTP 200, fichier réellement créé : true.
+            </p>
+            <p><strong>Anormal :</strong> Dossier absent : HTTP 200 mais fichier absent dans la version vulnérable ;
+                HTTP 500 et fichier absent dans la version corrigée.</p></details>
+        <h3>4. À retenir et limites</h3>
+        <p><strong>À l’échelle de la catégorie :</strong> Propager les échecs, traiter les exceptions au niveau
+            approprié, préserver la cohérence et ne jamais divulguer de détails internes au client.</p>
+        <p>Dans une opération transactionnelle, prévoir aussi rollback, cohérence des données et effets externes. HTTP
+            400/409 peuvent être adaptés à des erreurs métier, mais ici il s’agit d’un incident technique.</p><a
+            href="#accueil">Retour au sommaire ↑</a></section>
+    <section class="lab" id="logs">
+        <div class="eyebrow">OWASP TOP 10:2025 · Journalisation et alertes insuffisantes</div>
+        <h2>A09 — Security Logging &amp; Alerting Failures</h2>
+        <p class="lead category-lead">Sans événements fiables et sans alertes exploitables, une équipe peut ne pas
+            détecter une attaque. Des journaux qui divulguent des secrets ou contiennent des événements trompeurs
+            aggravent le risque.</p>
+        <h3>Exemples dans Java et Spring Boot</h3>
+        <p>Dans une API Java : refus d’accès non tracés, tokens dans les journaux, valeurs externes contenant des
+            retours à la ligne, absence d’alerte sur des échecs répétés.</p>
+        <div class="example"><strong>Exemple représentatif</strong>
+            <p>Tracer les échecs d’authentification avec un identifiant de corrélation et un résultat, sans mot de passe
+                ni token ; définir ensuite une règle d’alerte appropriée.</p></div>
+        <h3>Vulnérabilité démontrée : Journalisation — Secrets et événements falsifiés</h3>
+        <p>Le laboratoire montre la qualité des événements produits par un logger Java. Il ne met pas en œuvre un
+            système de surveillance ni de déclenchement d’alertes.</p>
+        <p class="demo-lead">Un journal peut divulguer des secrets ou présenter une fausse ligne si des données externes
+            y sont inscrites sans précaution. Il faut exclure les secrets, neutraliser les caractères de contrôle et
+            tracer les événements de sécurité.</p>
+        <p class="refs"><a href="https://top10.owasp.org/2025/A09_2025-Security_Logging_and_Alerting_Failures/"
+                           rel="noopener" target="_blank">OWASP A09:2025 — Security Logging &amp; Alerting Failures</a>
+            · <a href="https://cwe.mitre.org/data/definitions/117.html" rel="noopener" target="_blank">CWE-117</a> · <a
+                    href="https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html" rel="noopener"
+                    target="_blank">Guide de prévention OWASP</a> · <a
+                    href="https://cwe.mitre.org/data/definitions/532.html">CWE-532</a> · <a
+                    href="https://cwe.mitre.org/data/definitions/778.html">CWE-778</a></p>
+        <h3>1. Comprendre</h3>
+        <p>Un log est un événement enregistré pour diagnostiquer ou auditer une action. Un token est une valeur
+            permettant de prouver ou de transmettre une autorisation ; il ne doit pas être journalisé. CR et LF sont des
+            caractères de retour à la ligne. Dans un format texte, une valeur contenant LF peut faire apparaître une
+            seconde ligne ressemblant à un événement authentique. Un refus non tracé peut aussi empêcher la détection
+            d’un incident.</p>
+        <div class="flow">Entrée externe → logger → format texte → lignes ambiguës</div>
+        <p><strong>Risque :</strong> Divulgation de secrets (CWE-532), falsification apparente des lignes (CWE-117),
+            absence de traces utiles (CWE-778). A09 concerne aussi les alertes ; un journal seul ne suffit pas à
+            déclencher une intervention.</p>
+        <h3>2. Localiser le problème et la correction</h3>
+        <p class="location">IntelliJ : src/main/java/fr/securelab/Journalisation.java. Les deux méthodes sont dans la
+            même classe.</p>
+        <div class="code-stack">
+            <article class="bad"><h4>Version vulnérable</h4>
+                <div class="file">Journalisation.java · lignes 36–40 · vulnerable()</div>
+                <button class="copy-code" type="button">Copier le code</button>
+                <pre class="code">    <span class="keyword">public</span> <span class="keyword">static</span> <span
+                        class="keyword">void</span> vulnerable(Logger logger, String identifiant, String token, <span
+                        class="keyword">boolean</span> accepte) {
+        <span class="comment">// L'entrée non fiable et le secret sont inscrits tels quels dans le journal texte.</span>
+        logger.info(<span class="string">"AUTH_REQUEST user="</span> + identifiant + <span
+                            class="string">" token="</span> + token);
+        <span class="keyword">if</span> (accepte) logger.info(<span class="string">"AUTH_SUCCESS user="</span> + identifiant);
+    }</pre>
+                <p>logger.info inclut le token et l’identifiant brut. Seuls les succès sont explicitement enregistrés ;
+                    les refus ne le sont pas.</p></article>
+            <article class="good"><h4>Version corrigée</h4>
+                <div class="file">Journalisation.java · lignes 42–48 · corrige()</div>
+                <button class="copy-code" type="button">Copier le code</button>
+                <pre class="code">    <span class="keyword">public</span> <span class="keyword">static</span> <span
+                        class="keyword">void</span> corrige(Logger logger, String identifiant, <span class="keyword">boolean</span> accepte) {
+        <span class="comment">// Neutraliser CR et LF pour ce format texte ; le token n'est même pas transmis.</span>
+        String utilisateur = identifiant.replace(<span class="string">"\r"</span>, <span class="string">"\\r"</span>).replace(<span
+                            class="string">"\n"</span>, <span class="string">"\\n"</span>);
+        logger.info(<span class="string">"AUTH_REQUEST user="</span> + utilisateur);
+        <span class="keyword">if</span> (accepte) logger.info(<span class="string">"AUTH_SUCCESS user="</span> + utilisateur);
+        <span class="keyword">else</span> logger.warning(<span class="string">"AUTH_DENIED user="</span> + utilisateur);
+    }</pre>
+                <p>Le token disparaît de la signature de la méthode corrigée. replace neutralise CR et LF en caractères
+                    visibles. Un refus produit AUTH_DENIED au niveau WARNING. Le résultat affiché provient d’un
+                    véritable StreamHandler Java, pas d’un texte préfabriqué.</p></article>
+        </div>
+        <h3>3. Exécuter les deux versions</h3>
+        <p>Les boutons envoient deux requêtes POST au serveur. Les réponses et statuts HTTP ci-dessous proviennent des
+            exécutions réelles. Commencer par le cas normal, puis tester le cas anormal.</p>
+        <div class="actions">
+            <button data-case="normal" data-id="logs">Comparer le cas normal</button>
+            <button data-case="anormal" data-id="logs">Comparer le cas anormal</button>
+            <span class="state" id="logs-state" role="status"></span></div>
+        <div class="pair results">
+            <article class="bad"><h4>Résultat vulnérable</h4>
+                <pre id="logs-vulnerable">En attente d’exécution</pre>
+            </article>
+            <article class="good"><h4>Résultat corrigé</h4>
+                <pre id="logs-corrige">En attente d’exécution</pre>
+            </article>
+        </div>
+        <details>
+            <summary>Résultats attendus pour vérifier l’exécution</summary>
+            <p><strong>Normal :</strong> Identifiant ordinaire : le journal vulnérable contient le token, le corrigé ne
+                le contient pas.</p>
+            <p><strong>Anormal :</strong> Identifiant contenant LF : fausse ligne AUTH_SUCCESS dans le journal
+                vulnérable ; dans le corrigé, LF est visible sous forme échappée et AUTH_DENIED est présent.</p>
+        </details>
+        <h3>4. À retenir et limites</h3>
+        <p><strong>À l’échelle de la catégorie :</strong> Journaliser les événements utiles, exclure les secrets,
+            protéger les journaux et associer des alertes aux événements significatifs.</p>
+        <p>Ce format texte local ne couvre pas tous les caractères de contrôle ni les formats de logs. En production,
+            utiliser une journalisation structurée, protéger les journaux, définir des alertes et contrôler l’accès et
+            la rétention. Les résultats fictifs sont affichés uniquement dans ce laboratoire.</p><a href="#accueil">Retour
+        au sommaire ↑</a></section>
+    <section class="lab" id="synthese"><h2>Notions complémentaires et synthèse</h2>
+        <h3>LDAP et injection de code</h3>
+        <p>LDAP est un protocole d'accès aux annuaires. Un filtre construit par concaténation peut changer de sens,
+            comme XPath. Utiliser une API de construction de filtre ou un encodage adapté au contexte LDAP. Une
+            injection de code survient lorsque des données non fiables sont interprétées comme du code, par exemple dans
+            un moteur d’expressions : éviter l’évaluation de texte externe et préférer des opérations prédéfinies. Ces
+            deux notions relèvent d’A05 ; elles ne nécessitent pas de serveur LDAP ni de moteur de scripts dans ce
+            laboratoire.</p>
+        <h3>Validation, autorisation et encodage</h3>
+        <p>Valider les données à l’entrée, vérifier les droits et destinations côté serveur, séparer données et syntaxe
+            des interpréteurs, encoder les sorties selon leur contexte. Ces protections ont des rôles différents et se
+            complètent.</p>
+        <h3>Questions de vérification</h3>
+        <p>Pourquoi un HTTP 200 n’est-il pas toujours une preuve de sécurité ? Pourquoi un XSD ne suffit-il pas contre
+            XXE ? Pourquoi une URI valide peut-elle être interdite ? Pourquoi un logger paramétré ne supprime-t-il pas
+            automatiquement les secrets ou les sauts de ligne ?</p></section>
+</main>
+<footer class="wrap">Service local · arrêt depuis IntelliJ</footer>
+</body>
+</html>

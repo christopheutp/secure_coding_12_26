@@ -1,0 +1,21 @@
+OK ? XML normal false
+OK ? XPath normal false
+OK ? SSRF normal false
+OK ? ?criture normale false
+OK ? Log normal false
+OK ? XML normal true
+OK ? XPath normal true
+OK ? SSRF normal true
+OK ? ?criture normale true
+OK ? Log normal true
+OK ? XXE lecture r?elle
+OK ? XXE refus
+OK ? XPath filtre modifi?
+OK ? XPath variable
+OK ? SSRF appel r?el
+OK ? SSRF refus sans requ?te cible
+OK ? Faux succ?s
+OK ? ?chec propag? et fichier absent
+OK ? Log vuln?rable
+OK ? Log corrig?
+20 v?rifications r?ussies.

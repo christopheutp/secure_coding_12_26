@@ -1,0 +1,7 @@
+<component name="ProjectRunConfigurationManager">
+  <configuration default="false" name="Demo 6" type="Application" factoryName="Application">
+    <option name="MAIN_CLASS_NAME" value="fr.securelab.Demo6Application" />
+    <module name="demo-6" />
+    <method v="2"><option name="Make" enabled="true" /></method>
+  </configuration>
+</component>
