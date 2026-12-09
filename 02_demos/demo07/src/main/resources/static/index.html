@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Demo 7 — OWASP Top 10</title>
+    <link rel="stylesheet" href="/style.css">
+    <script defer src="/app.js"></script>
+</head>
+<body>
+<header>
+    <div class="wrap"><p class="eyebrow">Java 21 · Spring Boot · Sécurité applicative</p>
+        <h1>OWASP Top 10:2025 — accès, conception et audit</h1>
+        <p class="lead">Comprendre les catégories de risques, constater les faiblesses, appliquer les protections et
+            vérifier les résultats.</p>
+        <nav><a href="#idor">A01 · IDOR</a><a href="#mass">A01 · Mass Assignment</a><a href="#actuator">A02 ·
+            Actuator</a><a href="#design">A06 · Conception</a><a href="#sast">SAST</a><a href="#sca">A03 · SCA</a></nav>
+    </div>
+</header>
+<main class="wrap">
+    <section class="intro"><h2>Comprendre le référentiel</h2>
+        <p>L’OWASP Top 10 est un document de sensibilisation aux risques applicatifs, pas une liste exhaustive de
+            failles ni une certification. Une catégorie regroupe plusieurs faiblesses (CWE). Une CVE identifie une
+            vulnérabilité publiée dans un produit précis.</p>
+        <p><a href="https://top10.owasp.org/2025/">Les dix catégories officielles — OWASP 2025</a></p>
+        <div class="category-row"><strong>A01</strong><span>Broken Access Control — contrôle d’accès</span><a
+                href="#idor">Étudier</a></div>
+        <div class="category-row"><strong>A02</strong><span>Security Misconfiguration — configuration</span><a
+                href="#actuator">Étudier</a></div>
+        <div class="category-row"><strong>A03</strong><span>Software Supply Chain Failures — chaîne logicielle</span><a
+                href="#sca">Étudier</a></div>
+        <div class="category-row"><strong>A04</strong><span>Cryptographic Failures — cryptographie</span><span
+                class="muted">Rappel</span></div>
+        <div class="category-row"><strong>A05</strong><span>Injection — injections</span><a href="#sast">Revoir via
+            SAST</a></div>
+        <div class="category-row"><strong>A06</strong><span>Insecure Design — conception</span><a
+                href="#design">Étudier</a></div>
+        <div class="category-row"><strong>A07</strong><span>Authentication Failures — authentification</span><span
+                class="muted">Rappel</span></div>
+        <div class="category-row"><strong>A08</strong><span>Software or Data Integrity Failures — intégrité</span><span
+                class="muted">Rappel</span></div>
+        <div class="category-row">
+            <strong>A09</strong><span>Security Logging and Alerting Failures — journaux et alertes</span><span
+                class="muted">Rappel</span></div>
+        <div class="category-row"><strong>A10</strong><span>Mishandling of Exceptional Conditions — situations exceptionnelles</span><span
+                class="muted">Rappel</span></div>
+        <p>Cette partie approfondit A01, A02, A03 et A06 et introduit la revue manuelle, le SAST et le SCA. Les exemples
+            HTTP sont locaux, les données fictives. Les résultats HTTP sont réels ; les analyses Maven nécessitent une
+            exécution séparée, sans redémarrage du serveur.</p>
+        <p class="muted">Comptes locaux : alice / alice-local, bob / bob-local, admin / admin-local. Aucun compte de
+            production. Les cas de test intégrés utilisent ces identités automatiquement.</p></section>
+    <section class="lab" id="idor"><p class="eyebrow">01 · Autorisation</p>
+        <h2>A01 — Broken Access Control</h2>
+        <p class="category-lead">Une application doit vérifier non seulement qui appelle une opération, mais aussi si
+            cette personne peut agir sur la ressource concernée. Une authentification réussie ne donne pas tous les
+            droits.</p>
+        <h3>Exemples dans Java / Spring</h3>
+        <p>Accès à une ressource appartenant à un tiers (IDOR), accès à une fonction administrative, modification de
+            champs protégés, SSRF. Les contrôles se font côté serveur pour chaque opération.</p>
+        <div class="example"><strong>Cas étudié</strong>
+            <p>IDOR signifie Insecure Direct Object Reference : une référence directe à un objet sans contrôle
+                suffisant. Alice est authentifiée et demande la ressource de Bob. <a
+                        href="https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/" target="_blank"
+                        rel="noopener">OWASP A01:2025 — fiche officielle</a> · <a
+                        href="https://cwe.mitre.org/data/definitions/639.html">CWE-639</a>.</p></div>
+        <h3>Code vulnérable</h3>
+        <p class="file">src/main/java/fr/securelab/Idor.java · lignes 14–20</p>
+        <button class="copy-code">Copier le code</button>
+        <pre class="code"><code>@GetMapping(&quot;/vulnerable/{id}&quot;)
+public ResponseEntity&lt;?&gt; vulnerable(@PathVariable int id, Principal principal) {
+    // La connexion est vérifiée, mais pas le droit sur la ressource demandée.
+    Resource resource = resources.get(id);
+    if (resource == null) return ResponseEntity.notFound().build();
+    return ResponseEntity.ok(resource);
+}</code></pre>
+        <h3>Code corrigé</h3>
+        <p class="file">src/main/java/fr/securelab/Idor.java · lignes 21–30</p>
+        <button class="copy-code">Copier le code</button>
+        <pre class="code"><code>@GetMapping(&quot;/corrige/{id}&quot;)
+public ResponseEntity&lt;?&gt; corrige(@PathVariable int id, Principal principal) {
+    Resource resource = resources.get(id);
+    if (resource == null) return ResponseEntity.notFound().build();
+    // L&#x27;identité provient de Spring Security, jamais d&#x27;un paramètre fourni par le client.
+    if (!resource.owner().equals(principal.getName())) {
+        return ResponseEntity.status(403).body(Map.of(&quot;message&quot;, &quot;Accès interdit&quot;));
+    }
+    return ResponseEntity.ok(resource);
+}</code></pre>
+        <h3>Exécution réelle</h3>
+        <div class="actions">
+            <button data-id="idor" data-case="2">Alice demande la ressource de Bob</button>
+            <button data-id="idor" data-case="1">Alice demande sa propre ressource</button>
+            <button data-id="idor" data-case="99">Ressource inexistante</button>
+        </div>
+        <p id="idor-state" role="status">Aucun appel effectué.</p>
+        <div class="pair results">
+            <article class="bad"><h4>Version vulnérable</h4>
+                <pre id="idor-vulnerable">En attente</pre>
+            </article>
+            <article class="good"><h4>Version corrigée</h4>
+                <pre id="idor-corrige">En attente</pre>
+            </article>
+        </div>
+        <h3>À retenir et limites</h3>
+        <p>Comparer HTTP 200 et 403 pour la ressource 2 ; la ressource 1 doit rester accessible. Le contrôle utilise
+            Principal, fourni par Spring Security après authentification HTTP Basic. Les données sont fictives et en
+            mémoire. Un 404 uniforme peut être préféré pour éviter de révéler l’existence d’une ressource ; en
+            production, une politique d’autorisation peut inclure d’autres droits que la propriété.</p></section>
+    <section class="lab" id="mass"><p class="eyebrow">02 · Attributs protégés</p>
+        <h2>A01 — Broken Access Control</h2>
+        <p class="category-lead">Le contrôle d’accès porte aussi sur les propriétés d’un objet : le droit de modifier un
+            nom ne donne pas le droit de modifier un rôle.</p>
+        <h3>Exemples dans Java / Spring</h3>
+        <p>Spring MVC et Jackson peuvent convertir automatiquement un JSON en objet Java. Le danger vient de
+            l’exposition de propriétés internes en entrée, pas de Jackson lui-même.</p>
+        <div class="example"><strong>Cas étudié</strong>
+            <p>Mass Assignment (affectation massive) : un client ajoute role au JSON. Le serveur ne doit accepter que
+                displayName. <a href="https://top10.owasp.org/2025/A01_2025-Broken_Access_Control/" target="_blank"
+                                rel="noopener">OWASP A01:2025 — fiche officielle</a> · <a
+                        href="https://cwe.mitre.org/data/definitions/915.html">CWE-915</a>.</p></div>
+        <p class="file">src/main/java/fr/securelab/MassAssignment.java · lignes 7–12</p>
+        <button class="copy-code">Copier le code</button>
+        <pre class="code"><code>public static class Profile {
+    public String displayName = &quot;Alice&quot;;
+    public String role = &quot;USER&quot;;
+}
+// DTO : objet représentant uniquement les données autorisées en entrée.
+public record ProfileInput(String displayName) {}</code></pre>
+        <h3>Code vulnérable</h3>
+        <p class="file">src/main/java/fr/securelab/MassAssignment.java · lignes 13–17</p>
+        <button class="copy-code">Copier le code</button>
+        <pre class="code"><code>@PostMapping(&quot;/vulnerable&quot;)
+public Profile vulnerable(@RequestBody Profile profile) {
+    // Jackson peut affecter tous les champs publics, y compris role.
+    return profile;
+}</code></pre>
+        <h3>Code corrigé</h3>
+        <p class="file">src/main/java/fr/securelab/MassAssignment.java · lignes 18–24</p>
+        <button class="copy-code">Copier le code</button>
+        <pre class="code"><code>@PostMapping(&quot;/corrige&quot;)
+public Profile corrige(@RequestBody ProfileInput input) {
+    // Le rôle interne reste sous contrôle du serveur.
+    Profile profile = new Profile();
+    profile.displayName = input.displayName();
+    return profile;
+}</code></pre>
+        <h3>Exécution réelle</h3>
+        <div class="actions">
+            <button data-id="mass" data-case="attack">Envoyer displayName et role=ADMIN</button>
+            <button data-id="mass" data-case="normal">Modifier seulement displayName</button>
+        </div>
+        <p id="mass-state" role="status">Aucun appel effectué.</p>
+        <div class="pair results">
+            <article class="bad"><h4>Version vulnérable</h4>
+                <pre id="mass-vulnerable">En attente</pre>
+            </article>
+            <article class="good"><h4>Version corrigée</h4>
+                <pre id="mass-corrige">En attente</pre>
+            </article>
+        </div>
+        <h3>À retenir et limites</h3>
+        <p>La version vulnérable lie directement le JSON à Profile ; la version corrigée utilise ProfileInput puis crée
+            un objet avec rôle USER défini côté serveur. Un DTO est un objet de transfert limité aux champs attendus. La
+            version corrigée ignore le champ supplémentaire avec les paramètres Jackson usuels de Spring Boot ; on peut
+            aussi choisir de rejeter les champs inconnus. Aucun compte réel n’est modifié : la réponse est l’objet
+            effectivement construit. En production, ajouter l’autorisation sur la ressource et la validation métier.</p>
+    </section>
+    <section class="lab" id="actuator"><p class="eyebrow">03 · Configuration</p>
+        <h2>A02 — Security Misconfiguration</h2>
+        <p class="category-lead">Une application peut contenir des protections valides mais les configurer de manière
+            trop permissive. Exposer des interfaces de supervision sans autorisation peut divulguer des informations
+            internes.</p>
+        <h3>Exemples dans Java / Spring</h3>
+        <p>Actuator expose des endpoints de supervision ; CORS trop permissif, détails d’erreurs, permissions et
+            configurations par défaut inadaptées sont d’autres exemples. Spring Boot n’expose normalement que health sur
+            HTTP par défaut.</p>
+        <div class="example"><strong>Cas étudié</strong>
+            <p>Comparer deux endpoints Actuator réels fournissant les mêmes informations fictives : info public et
+                secureinfo réservé à ADMIN. <a href="https://top10.owasp.org/2025/A02_2025-Security_Misconfiguration/"
+                                               target="_blank" rel="noopener">OWASP A02:2025 — fiche officielle</a> · <a
+                        href="https://cwe.mitre.org/data/definitions/862.html">CWE-862 (absence d’autorisation,
+                    faiblesse associée)</a> · <a
+                        href="https://docs.spring.io/spring-boot/3.5/reference/actuator/endpoints.html">Documentation
+                    Spring Boot</a>.</p></div>
+        <p class="file">src/main/resources/application.properties</p>
+        <button class="copy-code">Copier le code</button>
+        <pre class="code"><code>server.address=127.0.0.1
+server.port=8087
+server.error.include-message=never
+server.error.include-stacktrace=never
+management.endpoints.web.exposure.include=health,info,secureinfo
+management.info.env.enabled=true
+info.application.description=Information fictive de configuration
+info.application.internal-zone=zone-privee-fictive</code></pre>
+        <p class="file">src/main/java/fr/securelab/SecurityConfig.java · lignes 21–35</p>
+        <button class="copy-code">Copier le code</button>
+        <pre class="code"><code>SecurityFilterChain access(HttpSecurity http) throws Exception {
+    return http.authorizeHttpRequests(auth -&gt; auth
+        // Version corrigée : seules les personnes habilitées lisent ces informations.
+        .requestMatchers(&quot;/actuator/secureinfo&quot;).hasRole(&quot;ADMIN&quot;)
+        // Version vulnérable : les informations internes sont publiques.
+        .requestMatchers(&quot;/actuator/info&quot;, &quot;/actuator/health&quot;).permitAll()
+        .requestMatchers(&quot;/api/idor/**&quot;).authenticated()
+        .requestMatchers(&quot;/&quot;, &quot;/index.html&quot;, &quot;/style.css&quot;, &quot;/app.js&quot;, &quot;/error&quot;, &quot;/api/mass/**&quot;, &quot;/api/design/**&quot;).permitAll()
+        .anyRequest().denyAll())
+        // Les comparaisons utilisent uniquement des données éphémères, sans session ni modification persistante.
+        .csrf(csrf -&gt; csrf.ignoringRequestMatchers(&quot;/api/mass/**&quot;, &quot;/api/design/**&quot;))
+        .sessionManagement(session -&gt; session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
+        .requestCache(cache -&gt; cache.disable())
+        .httpBasic(withDefaults()).build();
+}</code></pre>
+        <details>
+            <summary>Endpoint personnalisé : source complète</summary>
+            <p class="file">src/main/java/fr/securelab/SecureInfo.java</p>
+            <button class="copy-code">Copier le code</button>
+            <pre class="code"><code>package fr.securelab;
+import java.util.Map;
+import org.springframework.boot.actuate.endpoint.annotation.Endpoint;
+import org.springframework.boot.actuate.endpoint.annotation.ReadOperation;
+import org.springframework.stereotype.Component;
+/** Les informations de supervision doivent être limitées aux personnes habilitées. */
+@Component
+@Endpoint(id = &quot;secureinfo&quot;)
+public class SecureInfo {
+    @ReadOperation
+    public Map&lt;String,Object&gt; info() {
+        // Informations équivalentes à celles de l&#x27;endpoint info public.
+        return Map.of(&quot;application&quot;, Map.of(&quot;description&quot;, &quot;Information fictive de configuration&quot;,
+            &quot;internal-zone&quot;, &quot;zone-privee-fictive&quot;));
+    }
+}</code></pre>
+        </details>
+        <h3>Exécution réelle</h3>
+        <div class="actions">
+            <button data-id="actuator" data-case="alice">Lire avec le compte USER</button>
+            <button data-id="actuator" data-case="admin">Lire avec le compte ADMIN</button>
+            <button data-id="actuator" data-case="anonymous">Lire sans authentification</button>
+        </div>
+        <p id="actuator-state" role="status">Aucun appel effectué.</p>
+        <div class="pair results">
+            <article class="bad"><h4>Version vulnérable</h4>
+                <pre id="actuator-vulnerable">En attente</pre>
+            </article>
+            <article class="good"><h4>Version corrigée</h4>
+                <pre id="actuator-corrige">En attente</pre>
+            </article>
+        </div>
+        <h3>À retenir et limites</h3>
+        <p>Pour Alice, info renvoie 200 et secureinfo 403 ; ADMIN doit obtenir 200 sur les deux. Sans authentification,
+            le serveur doit demander des identifiants pour secureinfo (401). Les deux endpoints cohabitent pour éviter
+            un redémarrage : secureinfo est un endpoint Actuator personnalisé, pas un deuxième endpoint info natif. La
+            règle hasRole protège la route ; en production, retirer info de la liste des endpoints exposés s’il n’est
+            pas utile et limiter l’accès réseau.</p></section>
+    <section class="lab" id="design"><p class="eyebrow">04 · Modélisation des menaces</p>
+        <h2>A06 — Insecure Design</h2>
+        <p class="category-lead">Un défaut de conception signifie qu’une protection nécessaire n’a pas été prévue. Même
+            un code conforme à sa spécification peut donc être dangereux. La sécurité se définit avant
+            l’implémentation.</p>
+        <h3>Exemples dans Java / Spring</h3>
+        <p>Limites de fréquence ou de quantité, séparation des responsabilités, transitions d’état, récupération de
+            compte et règles de validation. Les rôles techniques ne suffisent pas à exprimer tous les invariants
+            métier.</p>
+        <div class="example"><strong>Cas étudié</strong>
+            <p>Une demande doit être approuvée par une personne différente de son auteur. Alice et Bob ont tous deux le
+                droit d’approuver, mais Alice ne doit pas approuver sa propre demande. <a
+                        href="https://top10.owasp.org/2025/A06_2025-Insecure_Design/" target="_blank" rel="noopener">OWASP
+                    A06:2025 — fiche officielle</a> · <a href="https://cwe.mitre.org/data/definitions/841.html">CWE-841
+                    — illustration de règle de workflow</a>.</p></div>
+        <h3>Threat Modeling : raisonner avant de coder</h3>
+        <div class="flow">Client → frontière de confiance HTTP → service de validation → état de la demande</div>
+        <p>Actif : intégrité de la décision. Menace : auto-approbation. Impact : décision sans contrôle indépendant.
+            Contre-mesure : vérifier que l’auteur et le valideur sont distincts. Priorité élevée si la décision autorise
+            une opération sensible.</p>
+        <table>
+            <thead>
+            <tr>
+                <th>STRIDE</th>
+                <th>Question à poser</th>
+                <th>Exemple de contrôle</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>S — Spoofing</td>
+                <td>Une identité peut-elle être usurpée ?</td>
+                <td>Authentification</td>
+            </tr>
+            <tr>
+                <td>T — Tampering</td>
+                <td>Peut-on modifier une décision ?</td>
+                <td>Contrôle des transitions</td>
+            </tr>
+            <tr>
+                <td>R — Repudiation</td>
+                <td>Peut-on nier une action ?</td>
+                <td>Journal d’audit</td>
+            </tr>
+            <tr>
+                <td>I — Information disclosure</td>
+                <td>Des données privées sont-elles exposées ?</td>
+                <td>Autorisation</td>
+            </tr>
+            <tr>
+                <td>D — Denial of service</td>
+                <td>Peut-on épuiser les ressources ?</td>
+                <td>Limites</td>
+            </tr>
+            <tr>
+                <td>E — Elevation of privilege</td>
+                <td>Peut-on obtenir un droit indu ?</td>
+                <td>Séparation des responsabilités</td>
+            </tr>
+            </tbody>
+        </table>
+        <p>Évaluer probabilité et impact, puis vérifier les contre-mesures avec des tests. Exemple : impact fort si la
+            décision déclenche un paiement, probabilité forte si chaque demandeur est aussi valideur. Cette combinaison
+            justifie de corriger avant la mise en production. La revue manuelle doit confronter le code à ces exigences
+            : un scanner ne connaît pas forcément la règle de séparation.</p>
+        <h3>Revue de sécurité : méthode</h3>
+        <ol>
+            <li>Définir le périmètre, les actifs à protéger et les acteurs autorisés.</li>
+            <li>Repérer les points d’entrée, les flux de données et les frontières de confiance.</li>
+            <li>Identifier les menaces, leurs conséquences et les contrôles attendus.</li>
+            <li>Examiner le code, la configuration, les dépendances et les tests.</li>
+            <li>Reproduire les écarts dans un environnement local, prioriser, corriger et retester.</li>
+        </ol>
+        <p>Une revue white box dispose du code et des configurations ; une approche black box observe uniquement les
+            interfaces ; une approche gray box utilise des informations partielles (par exemple des comptes de test).
+            Les approches sont complémentaires.</p>
+        <h3>Code vulnérable</h3>
+        <p class="file">src/main/java/fr/securelab/Design.java · lignes 11–16</p>
+        <button class="copy-code">Copier le code</button>
+        <pre class="code"><code>@GetMapping(&quot;/vulnerable/{reviewer}&quot;)
+public ResponseEntity&lt;?&gt; vulnerable(@PathVariable String reviewer) {
+    if (!reviewer.equals(&quot;alice&quot;) &amp;&amp; !reviewer.equals(&quot;bob&quot;)) return ResponseEntity.badRequest().build();
+    // Les deux personnes sont habilitées à approuver : la séparation manque.
+    return ResponseEntity.ok(Map.of(&quot;state&quot;, &quot;APPROVED&quot;, &quot;author&quot;, creator, &quot;reviewer&quot;, reviewer));
+}</code></pre>
+        <h3>Code corrigé</h3>
+        <p class="file">src/main/java/fr/securelab/Design.java · lignes 17–23</p>
+        <button class="copy-code">Copier le code</button>
+        <pre class="code"><code>@GetMapping(&quot;/corrige/{reviewer}&quot;)
+public ResponseEntity&lt;?&gt; corrige(@PathVariable String reviewer) {
+    if (!reviewer.equals(&quot;alice&quot;) &amp;&amp; !reviewer.equals(&quot;bob&quot;)) return ResponseEntity.badRequest().build();
+    // La règle métier exige deux personnes distinctes, même si les deux sont habilitées.
+    if (creator.equals(reviewer)) return ResponseEntity.status(409).body(Map.of(&quot;state&quot;, &quot;PENDING&quot;, &quot;message&quot;, &quot;Auto-approbation interdite&quot;));
+    return ResponseEntity.ok(Map.of(&quot;state&quot;, &quot;APPROVED&quot;, &quot;author&quot;, creator, &quot;reviewer&quot;, reviewer));
+}</code></pre>
+        <h3>Exécution réelle</h3>
+        <div class="actions">
+            <button data-id="design" data-case="alice">Alice approuve sa propre demande</button>
+            <button data-id="design" data-case="bob">Bob approuve la demande d’Alice</button>
+        </div>
+        <p id="design-state" role="status">Aucun appel effectué.</p>
+        <div class="pair results">
+            <article class="bad"><h4>Version vulnérable</h4>
+                <pre id="design-vulnerable">En attente</pre>
+            </article>
+            <article class="good"><h4>Version corrigée</h4>
+                <pre id="design-corrige">En attente</pre>
+            </article>
+        </div>
+        <h3>À retenir et limites</h3>
+        <p>L’auto-approbation doit être refusée (409, état PENDING) ; une approbation par Bob reste possible. Les
+            identités sont des paramètres de test et la réponse est calculée sans persistance : une vraie application
+            doit prendre l’identité authentifiée côté serveur et appliquer la règle atomiquement en base.</p></section>
+    <section class="lab" id="sast"><p class="eyebrow">05 · SAST — transversal</p>
+        <h2>Revue de code et analyse statique</h2>
+        <p class="category-lead">Le SAST (Static Application Security Testing) recherche des motifs suspects dans le
+            code ou le bytecode sans lancer l’application. SpotBugs analyse le bytecode Java ; Find Security Bugs ajoute
+            des détecteurs orientés sécurité.</p>
+        <h3>Exemples dans Java / Spring</h3>
+        <p>Requêtes SQL concaténées, manipulations de fichiers, cryptographie dangereuse. Une alerte est une hypothèse à
+            examiner, pas automatiquement une preuve d’exploitation. La revue manuelle vérifie également les règles
+            métier, les accès et les configurations.</p>
+        <div class="example"><strong>Cas étudié</strong>
+            <p>Comparer deux classes JDBC isolées : une requête concaténée et une requête paramétrée. Le défaut visé
+                appartient à <a href="https://top10.owasp.org/2025/A05_2025-Injection/" target="_blank" rel="noopener">OWASP
+                    A05:2025 — fiche officielle</a> · <a
+                        href="https://cwe.mitre.org/data/definitions/89.html">CWE-89</a>.</p></div>
+        <h3>Code vulnérable</h3>
+        <p class="file">analyses/sast-vulnerable/src/main/java/fr/securelab/audit/Lookup.java</p>
+        <button class="copy-code">Copier le code</button>
+        <pre class="code"><code>package fr.securelab.audit;
+import java.sql.*;
+public class Lookup {
+    public boolean exists(Connection connection, String name) throws SQLException {
+        // Une donnée externe ne doit pas devenir une partie de la syntaxe SQL.
+        String sql = &quot;SELECT id FROM items WHERE name = &#x27;&quot; + name + &quot;&#x27;&quot;;
+        try (Statement statement = connection.createStatement();
+             ResultSet rows = statement.executeQuery(sql)) {
+            return rows.next();
+        }
+    }
+}</code></pre>
+        <h3>Code corrigé</h3>
+        <p class="file">analyses/sast-corrige/src/main/java/fr/securelab/audit/Lookup.java</p>
+        <button class="copy-code">Copier le code</button>
+        <pre class="code"><code>package fr.securelab.audit;
+import java.sql.*;
+public class Lookup {
+    public boolean exists(Connection connection, String name) throws SQLException {
+        // Le paramètre reste une donnée, séparée de la syntaxe SQL.
+        String sql = &quot;SELECT id FROM items WHERE name = ?&quot;;
+        try (PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, name);
+            try (ResultSet rows = statement.executeQuery()) {
+                return rows.next();
+            }
+        }
+    }
+}</code></pre>
+        <h3>Produire les rapports réels</h3>
+        <ol>
+            <li>Dans IntelliJ, lancer la configuration Maven <strong>SAST - avant</strong> (clean compile
+                spotbugs:spotbugs).
+            </li>
+            <li>Ouvrir <code>analyses/sast-vulnerable/target/spotbugsXml.xml</code>. Chercher SQL_INJECTION_JDBC ou une
+                alerte SQL et lire classe, méthode et ligne.
+            </li>
+            <li>Lancer <strong>SAST - apres</strong>, puis ouvrir
+                <code>analyses/sast-corrige/target/spotbugsXml.xml</code>.
+            </li>
+            <li>Comparer les alertes ciblées ; si aucune alerte n’apparaît avant, vérifier le chargement du plugin Find
+                Security Bugs et ne pas conclure à une correction démontrée.
+            </li>
+        </ol>
+        <p>Les rapports sont générés par Maven. Aucun résultat de scanner n’est préfabriqué.</p>
+        <p><a href="https://spotbugs.github.io/spotbugs-maven-plugin/">SpotBugs</a> · <a
+                href="https://find-sec-bugs.github.io/">Find Security Bugs</a></p>
+        <h3>À retenir et limites</h3>
+        <p>Une requête paramétrée sépare syntaxe et données. L’absence d’alerte ne prouve pas l’absence de
+            vulnérabilité. Les deux projets de scan sont indépendants du serveur web et n’exécutent pas de requête
+            SQL.</p></section>
+    <section class="lab" id="sca"><p class="eyebrow">06 · SCA — dépendances</p>
+        <h2>A03 — Software Supply Chain Failures</h2>
+        <p class="category-lead">La chaîne d’approvisionnement comprend les bibliothèques, leurs dépendances
+            transitives, les outils de build, les dépôts et les processus de distribution. Une bibliothèque présentant
+            une vulnérabilité connue est un exemple de risque, pas la totalité de cette catégorie.</p>
+        <h3>Exemples dans Java / Spring</h3>
+        <p>Une dépendance Maven directe ou transitive peut être vulnérable ; un dépôt non maîtrisé, une publication
+            compromise ou une pipeline CI insuffisamment protégée posent aussi problème.</p>
+        <div class="example"><strong>Cas étudié</strong>
+            <p>Apache Commons Text 1.9 est concerné par CVE-2022-42889 lorsque certaines fonctions d’interpolation sont
+                appliquées à des données non fiables. La version 1.10.0 corrige ce comportement par défaut. <a
+                        href="https://top10.owasp.org/2025/A03_2025-Software_Supply_Chain_Failures/" target="_blank"
+                        rel="noopener">OWASP A03:2025 — fiche officielle</a> · <a
+                        href="https://nvd.nist.gov/vuln/detail/CVE-2022-42889">CVE-2022-42889</a> · <a
+                        href="https://commons.apache.org/proper/commons-text/security.html">Avis Apache</a>.</p></div>
+        <h3>Code vulnérable</h3>
+        <p class="file">analyses/sca-vulnerable/pom.xml · lignes 11–17</p>
+        <button class="copy-code">Copier le code</button>
+        <pre class="code"><code>&lt;dependencies&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;org.apache.commons&lt;/groupId&gt;
+    &lt;artifactId&gt;commons-text&lt;/artifactId&gt;
+    &lt;version&gt;1.9&lt;/version&gt;
+  &lt;/dependency&gt;
+&lt;/dependencies&gt;</code></pre>
+        <h3>Code corrigé</h3>
+        <p class="file">analyses/sca-corrige/pom.xml · lignes 11–17</p>
+        <button class="copy-code">Copier le code</button>
+        <pre class="code"><code>&lt;dependencies&gt;
+  &lt;dependency&gt;
+    &lt;groupId&gt;org.apache.commons&lt;/groupId&gt;
+    &lt;artifactId&gt;commons-text&lt;/artifactId&gt;
+    &lt;version&gt;1.10.0&lt;/version&gt;
+  &lt;/dependency&gt;
+&lt;/dependencies&gt;</code></pre>
+        <h3>Produire les rapports réels</h3>
+        <p>SCA (Software Composition Analysis) identifie les composants et rapproche leurs versions d’une base de
+            vulnérabilités connues. Une CVE est un identifiant public de vulnérabilité ; le CVSS mesure sa gravité
+            technique, pas le risque métier à lui seul.</p>
+        <ol>
+            <li>Avant utilisation, lancer <strong>SCA - preparer la base</strong> dans IntelliJ. Une connexion réseau
+                est nécessaire ; une clé NVD est recommandée, via la variable d’environnement NVD_API_KEY. Ne pas
+                inscrire la clé dans le POM.
+            </li>
+            <li>Lancer <strong>SCA - avant</strong> ; ouvrir <code>analyses/sca-vulnerable/target/dependency-check-report.html</code>.
+                Rechercher commons-text et CVE-2022-42889.
+            </li>
+            <li>Lancer <strong>SCA - apres</strong> ; ouvrir le rapport correspondant sous analyses/sca-corrige/target.
+            </li>
+            <li>Vérifier la disparition de cette CVE précise, examiner les autres alertes et les éventuelles erreurs du
+                scanner.
+            </li>
+        </ol>
+        <p>Les deux analyses partagent un cache local. Si la base est indisponible, la preuve par scanner n’est pas
+            disponible : consulter l’avis Apache et ne pas présenter un rapport attendu comme réel. Aucun code de la
+            bibliothèque vulnérable n’est exécuté.</p>
+        <p><a href="https://dependency-check.github.io/DependencyCheck/dependency-check-maven/">Documentation
+            Dependency-Check</a></p>
+        <h3>À retenir et limites</h3>
+        <p>La version 1.10.0 est choisie pour isoler la correction de cette CVE, pas comme recommandation de version
+            actuelle. En production, sélectionner une version maintenue, tester la compatibilité, surveiller les
+            dépendances transitives et sécuriser les dépôts et la pipeline.</p></section>
+</main>
+<footer class="wrap">Java 21 · Spring Boot 3.5.8 · Laboratoire local uniquement.</footer>
+</body>
+</html>
