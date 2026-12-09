@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Expéditions</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main><h1>Gestion des expéditions</h1>
+    <p>Vérification d'éligibilité auprès des transporteurs, puis confirmation locale du lot.</p><label for="scenario">Demande</label><select
+            id="scenario">
+        <option value="ok">Deux colis éligibles</option>
+        <option value="refus">Refus du second colis</option>
+        <option value="indispo">Partenaire indisponible</option>
+        <option value="redirect">Redirection</option>
+        <option value="timeout">Délai dépassé</option>
+        <option value="interne">Destination interne</option>
+        <option value="mismatch">Transporteur incohérent</option>
+        <option value="logs">Contact contenant un retour à la ligne</option>
+    </select>
+    <button id="prepare">Préparer une demande</button>
+    <label for="json">Corps JSON modifiable</label><textarea id="json" rows="18" spellcheck="false"></textarea>
+    <button id="send">Confirmer le lot</button>
+    <h2>Réponse HTTP</h2>
+    <pre id="result" aria-live="polite"></pre>
+    <h2>Expéditions enregistrées</h2>
+    <pre id="registre"></pre>
+    <h2>Compteurs des partenaires</h2>
+    <pre id="compteurs"></pre>
+    <p>Les données sont réinitialisées au redémarrage.</p></main>
+<script src="app.js"></script>
+</body>
+</html>
